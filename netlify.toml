@@ -1,0 +1,4 @@
+# La web de Códice en Netlify: la carpeta web es el sitio; las funciones y la base viven en netlify/.
+[build]
+  publish = "web"
+  functions = "netlify/functions"

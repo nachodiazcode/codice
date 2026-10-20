@@ -19,15 +19,27 @@ import java.util.Map;
  * de cero sin romper la aplicación.
  */
 public final class Almacen {
-    /** Ajustes de Tiempo. {@code tarifaHora} en pesos; 0 significa que aún no se define. */
-    public record Config(Pomodoro.Ajustes pomodoro, long tarifaHora, double retencion, boolean sonido) {
+    /** Ajustes de Tiempo. {@code tarifaHora} en la moneda elegida; 0 significa que aún no se define. */
+    public record Config(Pomodoro.Ajustes pomodoro, long tarifaHora, double retencion, boolean sonido,
+                         Moneda moneda) {
         /** Retención de referencia de la boleta de honorarios; cambia cada año: confirmar en sii.cl. */
         public static final double RETENCION_REFERENCIA = 15.25;
-        public static final Config ESTANDAR = new Config(Pomodoro.Ajustes.ESTANDAR, 0, RETENCION_REFERENCIA, true);
+        public static final Config ESTANDAR = new Config(Pomodoro.Ajustes.ESTANDAR, 0, RETENCION_REFERENCIA, true,
+                Moneda.CLP);
 
         public Config {
             tarifaHora = Math.max(0, tarifaHora);
             retencion = Math.max(0, Math.min(99, retencion));
+            moneda = moneda == null ? Moneda.CLP : moneda;
+        }
+
+        /** Sin moneda: se asume CLP (los datos guardados antes de que existiera la elección). */
+        public Config(Pomodoro.Ajustes pomodoro, long tarifaHora, double retencion, boolean sonido) {
+            this(pomodoro, tarifaHora, retencion, sonido, Moneda.CLP);
+        }
+
+        public Config conMoneda(Moneda nueva) {
+            return new Config(pomodoro, tarifaHora, retencion, sonido, nueva);
         }
     }
 
@@ -143,7 +155,7 @@ public final class Almacen {
                     !Boolean.FALSE.equals(m.get("auto")));
             config = new Config(p, entero(m.get("tarifaHora")),
                     m.get("retencion") instanceof Number n ? n.doubleValue() : Config.RETENCION_REFERENCIA,
-                    !Boolean.FALSE.equals(m.get("sonido")));
+                    !Boolean.FALSE.equals(m.get("sonido")), Moneda.de(m.get("moneda")));
         }
     }
 
@@ -236,6 +248,7 @@ public final class Almacen {
         c.put("tarifaHora", config.tarifaHora());
         c.put("retencion", config.retencion());
         c.put("sonido", config.sonido());
+        c.put("moneda", config.moneda().codigo());
         raiz.put("config", c);
         List<Object> ps = new ArrayList<>();
         for (Proyecto p : proyectos.values()) {

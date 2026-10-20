@@ -22,6 +22,31 @@ public enum Lenguaje {
     PHP("PHP", "Servidor", SyntaxConstants.SYNTAX_STYLE_PHP, 4, "//", null, ".php"),
     JAVA("Java", "Escritorio", SyntaxConstants.SYNTAX_STYLE_JAVA, 4, "//", null, ".java"),
     PYTHON("Python", "Código", SyntaxConstants.SYNTAX_STYLE_PYTHON, 4, "#", null, ".py"),
+    KOTLIN("Kotlin", "Móvil", SyntaxConstants.SYNTAX_STYLE_KOTLIN, 4, "//", null, ".kt"),
+    SWIFT("Swift", "Móvil", SyntaxConstants.SYNTAX_STYLE_KOTLIN, 4, "//", null, ".swift"),
+    DART("Dart", "Móvil", SyntaxConstants.SYNTAX_STYLE_DART, 2, "//", null, ".dart"),
+    GO("Go", "Servidor", SyntaxConstants.SYNTAX_STYLE_GO, 4, "//", null, ".go"),
+    CSHARP("C#", "Servidor", SyntaxConstants.SYNTAX_STYLE_CSHARP, 4, "//", null, ".cs"),
+    RUBY("Ruby", "Servidor", SyntaxConstants.SYNTAX_STYLE_RUBY, 2, "#", null, ".rb"),
+    SCALA("Scala", "Servidor", SyntaxConstants.SYNTAX_STYLE_SCALA, 2, "//", null, ".scala"),
+    GROOVY("Groovy", "Servidor", SyntaxConstants.SYNTAX_STYLE_GROOVY, 4, "//", null, ".groovy"),
+    C("C", "Sistemas", SyntaxConstants.SYNTAX_STYLE_C, 4, "//", null, ".c"),
+    CPP("C++", "Sistemas", SyntaxConstants.SYNTAX_STYLE_CPLUSPLUS, 4, "//", null, ".cpp"),
+    RUST("Rust", "Sistemas", SyntaxConstants.SYNTAX_STYLE_RUST, 4, "//", null, ".rs"),
+    R("R", "Ciencia", SyntaxConstants.SYNTAX_STYLE_NONE, 2, "#", null, ".r"),
+    JULIA("Julia", "Ciencia", SyntaxConstants.SYNTAX_STYLE_NONE, 4, "#", null, ".jl"),
+    HASKELL("Haskell", "Funcional", SyntaxConstants.SYNTAX_STYLE_NONE, 2, "--", null, ".hs"),
+    ELIXIR("Elixir", "Funcional", SyntaxConstants.SYNTAX_STYLE_RUBY, 2, "#", null, ".exs"),
+    CLOJURE("Clojure", "Funcional", SyntaxConstants.SYNTAX_STYLE_CLOJURE, 2, ";", null, ".clj"),
+    LISP("Lisp", "Funcional", SyntaxConstants.SYNTAX_STYLE_LISP, 2, ";", null, ".lisp"),
+    PASCAL("Pascal", "Clásicos", SyntaxConstants.SYNTAX_STYLE_DELPHI, 2, "//", null, ".pas"),
+    COBOL("COBOL", "Clásicos", SyntaxConstants.SYNTAX_STYLE_NONE, 4, "*>", null, ".cob"),
+    FORTRAN("Fortran", "Clásicos", SyntaxConstants.SYNTAX_STYLE_FORTRAN, 2, "!", null, ".f90"),
+    ENSAMBLADOR("Ensamblador", "Clásicos", SyntaxConstants.SYNTAX_STYLE_ASSEMBLER_X86, 8, ";", null, ".asm"),
+    VISUAL_BASIC("Visual Basic", "Clásicos", SyntaxConstants.SYNTAX_STYLE_VISUAL_BASIC, 4, "'", null, ".vb"),
+    LUA("Lua", "Scripts", SyntaxConstants.SYNTAX_STYLE_LUA, 2, "--", null, ".lua"),
+    PERL("Perl", "Scripts", SyntaxConstants.SYNTAX_STYLE_PERL, 4, "#", null, ".pl"),
+    POWERSHELL("PowerShell", "Scripts", SyntaxConstants.SYNTAX_STYLE_POWERSHELL, 4, "#", null, ".ps1"),
     JSON("JSON", "Datos", SyntaxConstants.SYNTAX_STYLE_JSON, 2, null, null, ".json"),
     YAML("YAML", "Datos", SyntaxConstants.SYNTAX_STYLE_YAML, 2, "#", null, ".yml"),
     XML("XML", "Datos", SyntaxConstants.SYNTAX_STYLE_XML, 2, "<!--", "-->", ".xml"),
@@ -83,6 +108,22 @@ public enum Lenguaje {
             }
         }
         return false;
+    }
+
+    /** Extensiones de los lenguajes que no tienen una regla propia arriba. */
+    private static final java.util.Map<String, Lenguaje> EXTENSIONES = new java.util.HashMap<>();
+
+    static {
+        for (Lenguaje l : values()) {
+            EXTENSIONES.putIfAbsent(l.extension, l);
+        }
+        String[][] mas = {{".kts", "KOTLIN"}, {".cc", "CPP"}, {".cxx", "CPP"}, {".hpp", "CPP"}, {".h", "C"},
+                {".ex", "ELIXIR"}, {".cljs", "CLOJURE"}, {".lsp", "LISP"}, {".scm", "LISP"}, {".pp", "PASCAL"},
+                {".cbl", "COBOL"}, {".cpy", "COBOL"}, {".f", "FORTRAN"}, {".f95", "FORTRAN"}, {".s", "ENSAMBLADOR"},
+                {".bas", "VISUAL_BASIC"}, {".pm", "PERL"}, {".psm1", "POWERSHELL"}, {".rake", "RUBY"}};
+        for (String[] m : mas) {
+            EXTENSIONES.put(m[0], valueOf(m[1]));
+        }
     }
 
     public static Lenguaje porNombre(String nombre) {
@@ -159,6 +200,8 @@ public enum Lenguaje {
         if (n.endsWith(".txt")) {
             return TEXTO;
         }
-        return TEXTO;
+        int punto = n.lastIndexOf('.');
+        Lenguaje otro = punto < 0 ? null : EXTENSIONES.get(n.substring(punto));
+        return otro == null ? TEXTO : otro;
     }
 }

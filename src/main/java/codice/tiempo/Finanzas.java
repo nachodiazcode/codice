@@ -8,6 +8,11 @@ public final class Finanzas {
     }
 
     /** «$ 12.500»; con signo si es negativo. */
+    /** Un monto en la moneda elegida: «$ 59.600», «US$ 1.250», «1.250 €». */
+    public static String dinero(long monto, Moneda moneda) {
+        return (moneda == null ? Moneda.CLP : moneda).escribir(monto);
+    }
+
     public static String clp(long pesos) {
         String digitos = Long.toString(Math.abs(pesos));
         StringBuilder sb = new StringBuilder();

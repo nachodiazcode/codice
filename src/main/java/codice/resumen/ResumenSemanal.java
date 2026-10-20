@@ -73,7 +73,8 @@ public final class ResumenSemanal {
             b.append("  ").append(Finanzas.horas(total)).append(" en ").append(porProyecto.size())
                     .append(porProyecto.size() == 1 ? " proyecto" : " proyectos");
             if (valor > 0) {
-                b.append(" · valor estimado ").append(Finanzas.clp(valor)).append(" CLP");
+                b.append(" · valor estimado ").append(Finanzas.dinero(valor, almacen.config().moneda()))
+                        .append(' ').append(almacen.config().moneda().codigo());
             }
             b.append('\n');
             for (Map.Entry<String, Duration> e : porProyecto.entrySet()) {

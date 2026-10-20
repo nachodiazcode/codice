@@ -70,7 +70,7 @@ final class VentanaResumen {
         raiz.setBackground(TemaInterfaz.FONDO);
 
         JLabel titulo = new JLabel("<html><b>Tu semana, en un correo</b><br><small>Commits por tipo, horas, valor"
-                + " en CLP y entregas. Se abre como borrador: tú decides si lo envías.</small></html>");
+                + " en tu moneda y entregas. Se abre como borrador: tú decides si lo envías.</small></html>");
         titulo.setForeground(TemaInterfaz.TEXTO);
         semana.addActionListener(e -> calcular());
         JPanel cabeza = new JPanel(new BorderLayout(10, 0));

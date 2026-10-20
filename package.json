@@ -1,0 +1,10 @@
+{
+  "name": "codice-web",
+  "private": true,
+  "type": "module",
+  "description": "Web de Códice: contadores de la comunidad e invitaciones (Netlify Functions + Netlify DB).",
+  "dependencies": {
+    "@netlify/database": "^2.0.1",
+    "@netlify/functions": "^6.0.3"
+  }
+}

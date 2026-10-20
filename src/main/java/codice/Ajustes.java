@@ -168,6 +168,28 @@ public final class Ajustes {
         }
     }
 
+    /** Si la Sala de música acompaña al pomodoro: suena en el foco y se pausa en el descanso. */
+    public boolean salaPomodoro() {
+        return prefs.getBoolean("salaPomodoro", true);
+    }
+
+    public void salaPomodoro(boolean valor) {
+        if (activo) {
+            prefs.putBoolean("salaPomodoro", valor);
+        }
+    }
+
+    /** Si ya se preguntó (una sola vez) si se puede contar la instalación en la web. */
+    public boolean comunidadPreguntada() {
+        return prefs.getBoolean("comunidadPreguntada", false);
+    }
+
+    public void comunidadPreguntada(boolean valor) {
+        if (activo) {
+            prefs.putBoolean("comunidadPreguntada", valor);
+        }
+    }
+
     /** Si cada viernes Códice prepara el resumen semanal como borrador de correo. */
     public boolean resumenSemanal() {
         return prefs.getBoolean("resumenSemanal", false);

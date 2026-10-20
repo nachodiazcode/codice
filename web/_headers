@@ -1,0 +1,20 @@
+# Reglas de Netlify para la web de Códice.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/fuentes/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/img/*
+  Cache-Control: public, max-age=604800
+
+/descargas/*.dmg
+  Content-Type: application/x-apple-diskimage
+  Content-Disposition: attachment
+
+/descargas/*.jar
+  Content-Type: application/java-archive
+  Content-Disposition: attachment

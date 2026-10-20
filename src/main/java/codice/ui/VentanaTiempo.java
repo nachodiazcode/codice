@@ -5,6 +5,7 @@ import codice.TemaInterfaz;
 import codice.tiempo.Almacen;
 import codice.tiempo.Entregas;
 import codice.tiempo.Finanzas;
+import codice.tiempo.Moneda;
 import codice.tiempo.Nota;
 import codice.tiempo.Pomodoro;
 import codice.tiempo.Reportes;
@@ -100,6 +101,9 @@ final class VentanaTiempo {
     private final JComboBox<String> tipoMonto = new JComboBox<>(new String[] {"Bruto (lo que emites)", "Líquido (lo que quieres recibir)"});
     private final JSpinner tasa = new JSpinner(new SpinnerNumberModel(Almacen.Config.RETENCION_REFERENCIA, 0.0, 50.0, 0.25));
     private final JLabel resultadoBoleta = new JLabel(" ");
+    private final javax.swing.JComboBox<Moneda> moneda = new javax.swing.JComboBox<>(Moneda.values());
+    private final JLabel tituloRetencion = new JLabel(" ");
+    private final JLabel avisoRetencion = new JLabel(" ");
     private String proyectoMostrado = "";
 
     private record ItemNota(String id, String texto) {
@@ -301,22 +305,28 @@ final class VentanaTiempo {
         p.setBorder(BorderFactory.createEmptyBorder(14, 8, 8, 8));
         int y = 0;
         y = titulo(p, y, "Tu tarifa");
-        y = fila(p, y, "Tarifa por hora (CLP)", tarifa);
+        moneda.setSelectedItem(almacen.config().moneda());
+        moneda.addActionListener(e -> cambiarMoneda());
+        y = fila(p, y, "Moneda", moneda);
+        y = fila(p, y, "Tarifa por hora", tarifa);
         y = fila(p, y, "", boton("Guardar tarifa", this::guardarTarifa));
         y = titulo(p, y, "Este proyecto");
-        y = fila(p, y, "Precio cerrado (CLP)", precio);
+        y = fila(p, y, "Precio cerrado", precio);
         y = fila(p, y, "Tarifa propia (0 = la general)", tarifaPropia);
         y = fila(p, y, "Horas que calculaste", horasEstimadas);
         y = fila(p, y, "", boton("Guardar proyecto", this::guardarProyecto));
         resultadoProyecto.setForeground(TemaInterfaz.TEXTO);
         y = fila(p, y, "Resultado", resultadoProyecto);
-        y = titulo(p, y, "Boleta de honorarios");
-        y = fila(p, y, "Monto (CLP)", monto);
+        tituloRetencion.setText(almacen.config().moneda().tituloRetencion);
+        y = titulo(p, y, tituloRetencion);
+        y = fila(p, y, "Monto", monto);
         y = fila(p, y, "Es el monto…", tipoMonto);
         y = fila(p, y, "Retención (%)", tasa);
         y = fila(p, y, "", boton("Calcular", this::calcularBoleta));
         y = fila(p, y, "Resultado", resultadoBoleta);
-        JLabel aviso = texto("<html><body style='width:430px'>La retención cambia cada año: confirma la tasa vigente en sii.cl.</body></html>", TemaInterfaz.TENUE);
+        JLabel aviso = avisoRetencion;
+        avisoRetencion.setForeground(TemaInterfaz.TENUE);
+        avisoRetencion.setText("<html><body style='width:430px'>" + almacen.config().moneda().avisoRetencion + "</body></html>");
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
         c.gridy = y;
@@ -348,6 +358,20 @@ final class VentanaTiempo {
         c.gridwidth = 2;
         c.anchor = GridBagConstraints.WEST;
         c.insets = new Insets(y == 0 ? 0 : 14, 0, 4, 0);
+        p.add(l, c);
+        return y + 1;
+    }
+
+    /** Un título que puede cambiar después (el de la retención cambia con la moneda). */
+    private static int titulo(JPanel p, int y, JLabel l) {
+        l.setForeground(TemaInterfaz.ACENTO);
+        l.setFont(l.getFont().deriveFont(java.awt.Font.BOLD, 14f));
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.gridy = y;
+        c.gridwidth = 2;
+        c.anchor = GridBagConstraints.WEST;
+        c.insets = new Insets(14, 0, 4, 0);
         p.add(l, c);
         return y + 1;
     }
@@ -389,7 +413,7 @@ final class VentanaTiempo {
         detener.setEnabled(p.fase() != Pomodoro.Fase.INACTIVO);
         long tarifaHora = almacen.tarifaDe(servicio.proyecto());
         resumen.setText("<html>Hoy en <b>" + servicio.nombreProyecto() + "</b>: " + Finanzas.horas(servicio.hoy())
-                + (tarifaHora > 0 ? " · " + Finanzas.clp(servicio.valorHoy()) + " (a " + Finanzas.clp(tarifaHora) + "/h)"
+                + (tarifaHora > 0 ? " · " + plata(servicio.valorHoy()) + " (a " + plata(tarifaHora) + "/h)"
                 : " · define tu tarifa en Dinero para ver cuánto vale") + "</html>");
     }
 
@@ -470,8 +494,8 @@ final class VentanaTiempo {
         tablaProyectos.poner(proyectos);
     }
 
-    private static String dinero(Duration d, long tarifaHora) {
-        return tarifaHora > 0 ? Finanzas.clp(Finanzas.valor(d, tarifaHora)) : "—";
+    private String dinero(Duration d, long tarifaHora) {
+        return tarifaHora > 0 ? plata(Finanzas.valor(d, tarifaHora)) : "—";
     }
 
     private void refrescarProyecto() {
@@ -480,11 +504,11 @@ final class VentanaTiempo {
         long tarifaHora = almacen.tarifaDe(servicio.proyecto());
         StringBuilder sb = new StringBuilder("<html><body style='width:430px'>Trabajado en total: <b>" + Finanzas.horas(trabajado) + "</b>");
         if (tarifaHora > 0) {
-            sb.append("<br>A tu tarifa valen: <b>").append(Finanzas.clp(Finanzas.valor(trabajado, tarifaHora))).append("</b>");
+            sb.append("<br>A tu tarifa valen: <b>").append(plata(Finanzas.valor(trabajado, tarifaHora))).append("</b>");
         }
         if (proy.precio() > 0) {
             long real = Finanzas.gananciaPorHora(proy.precio(), trabajado);
-            sb.append("<br>Ganas realmente por hora: <b>").append(real > 0 ? Finanzas.clp(real) : "(aún sin horas)").append("</b>");
+            sb.append("<br>Ganas realmente por hora: <b>").append(real > 0 ? plata(real) : "(aún sin horas)").append("</b>");
             if (tarifaHora > 0 && real > 0) {
                 sb.append(real >= tarifaHora ? " · por encima de tu tarifa" : " · <span style='color:#E3896C'>por debajo de tu tarifa</span>");
             }
@@ -504,6 +528,7 @@ final class VentanaTiempo {
         proyectoMostrado = servicio.proyecto();
         tarifa.setValue((int) Math.min(100_000_000, almacen.config().tarifaHora()));
         tasa.setValue(almacen.config().retencion());
+        moneda.setSelectedItem(almacen.config().moneda());
         Almacen.Proyecto p = almacen.proyecto(proyectoMostrado);
         precio.setValue((int) Math.min(2_000_000_000L, p.precio()));
         tarifaPropia.setValue((int) Math.min(100_000_000, p.tarifa()));
@@ -515,7 +540,7 @@ final class VentanaTiempo {
     private void guardarTarifa() {
         Almacen.Config c = almacen.config();
         almacen.config(new Almacen.Config(c.pomodoro(), ((Number) tarifa.getValue()).longValue(),
-                ((Number) tasa.getValue()).doubleValue(), c.sonido()));
+                ((Number) tasa.getValue()).doubleValue(), c.sonido(), c.moneda()));
         servicio.guardar();
         datos();
         vivo();
@@ -529,12 +554,35 @@ final class VentanaTiempo {
         vivo();
     }
 
+    /** Un monto en la moneda elegida. */
+    private String plata(long monto) {
+        return Finanzas.dinero(monto, almacen.config().moneda());
+    }
+
+    /** Cambiar de moneda: se guarda, se ajustan los títulos y se sugiere la retención típica. */
+    private void cambiarMoneda() {
+        Moneda nueva = (Moneda) moneda.getSelectedItem();
+        Almacen.Config c = almacen.config();
+        if (nueva == null || nueva == c.moneda()) {
+            return;
+        }
+        almacen.config(new Almacen.Config(c.pomodoro(), c.tarifaHora(), nueva.retencionSugerida, c.sonido(), nueva));
+        tasa.setValue(nueva.retencionSugerida);
+        tituloRetencion.setText(nueva.tituloRetencion);
+        avisoRetencion.setText("<html><body style='width:430px'>" + nueva.avisoRetencion + "</body></html>");
+        resultadoBoleta.setText(" ");
+        servicio.guardar();
+        datos();
+        vivo();
+    }
+
     private void calcularBoleta() {
         long cantidad = ((Number) monto.getValue()).longValue();
         double t = ((Number) tasa.getValue()).doubleValue();
         Finanzas.Boleta b = tipoMonto.getSelectedIndex() == 0 ? Finanzas.deBruto(cantidad, t) : Finanzas.deLiquido(cantidad, t);
-        resultadoBoleta.setText("<html><body style='width:430px'>Emites: <b>" + Finanzas.clp(b.bruto()) + "</b> · Retención (" + t + " %): "
-                + Finanzas.clp(b.retencion()) + " · Recibes: <b>" + Finanzas.clp(b.liquido()) + "</b></body></html>");
+        resultadoBoleta.setText("<html><body style='width:430px'>" + (almacen.config().moneda() == Moneda.CLP ? "Emites" : "Facturas")
+                + ": <b>" + plata(b.bruto()) + "</b> · Retención (" + t + " %): "
+                + plata(b.retencion()) + " · Recibes: <b>" + plata(b.liquido()) + "</b></body></html>");
         resultadoBoleta.setForeground(TemaInterfaz.TEXTO);
     }
 
@@ -562,7 +610,7 @@ final class VentanaTiempo {
                 ((Number) corta.getValue()).intValue(), ((Number) larga.getValue()).intValue(),
                 ((Number) cada.getValue()).intValue(), auto.isSelected());
         Almacen.Config c = almacen.config();
-        almacen.config(new Almacen.Config(nuevos, c.tarifaHora(), c.retencion(), sonido.isSelected()));
+        almacen.config(new Almacen.Config(nuevos, c.tarifaHora(), c.retencion(), sonido.isSelected(), c.moneda()));
         servicio.ajustarPomodoro(nuevos);
         servicio.guardar();
         vivo();

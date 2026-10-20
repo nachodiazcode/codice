@@ -57,6 +57,51 @@ public final class NuevoProyecto {
         return new Creado(carpeta, principal);
     }
 
+    /** Un proyecto desde el catálogo de lenguajes: archivo principal, README con cómo correrlo y .gitignore. */
+    public static Creado crearDesde(Path padre, String nombre, Inicios.Inicio inicio) throws IOException {
+        if (inicio.oficio() != null) {
+            Creado c = crear(padre, nombre, inicio.oficio());
+            escribirReadme(c.carpeta(), nombre, inicio);
+            return c;
+        }
+        String motivo = problema(padre, nombre);
+        if (motivo != null) {
+            throw new IOException(motivo);
+        }
+        Path carpeta = Files.createDirectories(padre.resolve(nombre.strip()));
+        Path principal = carpeta.resolve(inicio.nombreArchivo());
+        Files.writeString(principal, inicio.contenido(), StandardCharsets.UTF_8);
+        escribirReadme(carpeta, nombre, inicio);
+        Files.writeString(carpeta.resolve(".gitignore"), gitignore(inicio.lenguaje()), StandardCharsets.UTF_8);
+        return new Creado(carpeta, principal);
+    }
+
+    private static void escribirReadme(Path carpeta, String nombre, Inicios.Inicio inicio) throws IOException {
+        Files.writeString(carpeta.resolve("README.md"), "# " + nombre.strip() + "\n\n"
+                + inicio.nombre() + ": " + inicio.lema() + ".\n\n"
+                + "## Para ejecutarlo\n\n```sh\n" + inicio.ejecutar() + "\n```\n\n"
+                + "Necesitas: " + inicio.necesitas() + ".\n\n_Creado con Códice._\n", StandardCharsets.UTF_8);
+    }
+
+    static String gitignore(Lenguaje lenguaje) {
+        StringBuilder b = new StringBuilder(".DS_Store\n.env\n.env.*\n");
+        switch (lenguaje) {
+            case KOTLIN, SCALA, GROOVY, CLOJURE -> b.append("*.class\n*.jar\nbuild/\ntarget/\n.gradle/\n");
+            case C, CPP, PASCAL, COBOL, FORTRAN, ENSAMBLADOR -> b.append("*.o\n*.out\nprincipal\nhola\n");
+            case RUST -> b.append("target/\nmain\n");
+            case GO -> b.append("bin/\n");
+            case CSHARP, VISUAL_BASIC -> b.append("bin/\nobj/\n");
+            case DART -> b.append(".dart_tool/\nbuild/\n");
+            case SWIFT -> b.append(".build/\nDerivedData/\n");
+            case RUBY -> b.append(".bundle/\nvendor/\n");
+            case ELIXIR -> b.append("_build/\ndeps/\n");
+            case HASKELL -> b.append("dist-newstyle/\n.stack-work/\n");
+            case R -> b.append(".Rhistory\n.RData\n");
+            default -> b.append("");
+        }
+        return b.toString();
+    }
+
     static String gitignore(Oficio oficio) {
         StringBuilder b = new StringBuilder(".DS_Store\n.env\n.env.*\n");
         switch (oficio) {

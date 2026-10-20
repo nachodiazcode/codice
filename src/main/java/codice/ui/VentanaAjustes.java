@@ -329,7 +329,7 @@ final class VentanaAjustes {
     private JPanel tiempo() {
         JPanel p = columna();
         p.add(titulo("Tiempo"));
-        p.add(ayuda("Pomodoro, notas con entrega, horas por proyecto y tu tarifa en CLP se configuran en su propia ventana."));
+        p.add(ayuda("Pomodoro, notas con entrega, horas por proyecto y tu tarifa (CLP, USD o EUR) se configuran en su propia ventana."));
         p.add(boton("Abrir Tiempo…", host::abrirTiempo));
         return p;
     }

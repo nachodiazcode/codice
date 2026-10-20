@@ -41,6 +41,10 @@ final class Bienvenida extends JPanel {
 
         void sala();
 
+        /** Abre el catálogo de lenguajes para empezar un proyecto. */
+        default void lenguajes() {
+        }
+
         /** Clona un repositorio de GitHub u otro servidor git. */
         default void clonar() {
         }
@@ -92,6 +96,12 @@ final class Bienvenida extends JPanel {
         columna.add(Box.createVerticalStrut(16));
         columna.add(sub);
         columna.add(Box.createVerticalStrut(22));
+        Destacado destacado = new Destacado();
+        destacado.addActionListener(e -> acciones.lenguajes());
+        destacado.setAlignmentX(LEFT_ALIGNMENT);
+        columna.add(destacado);
+        columna.add(Box.createVerticalStrut(24));
+
         JPanel empezar = seccion("EMPEZAR");
         empezar.add(fila("Nuevo proyecto", Atajos.texto(KeyEvent.VK_N, true), acciones::proyecto));
         empezar.add(fila("Nuevo proyecto vacío", "", acciones::proyectoVacio));
@@ -166,6 +176,83 @@ final class Bienvenida extends JPanel {
             } else if (hijo instanceof java.awt.Container contenedor) {
                 pintarFilas(contenedor);
             }
+        }
+    }
+
+    /**
+     * El botón grande del inicio: «Elige el lenguaje con el que quieres programar», con una fila de íconos
+     * de lenguajes para que se vea de un vistazo todo lo que se puede empezar.
+     */
+    private static final class Destacado extends JButton {
+        private static final String[][] MUESTRA = {
+            {"Py", "3776AB"}, {"J", "E76F00"}, {"Kt", "7F52FF"}, {"Go", "00ADD8"}, {"Rs", "DEA584"},
+            {"Pas", "2D6DB5"}, {"CBL", "005CA5"}};
+
+        Destacado() {
+            super("Elige el lenguaje con el que quieres programar");
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(true);
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(780, 74));
+            setMaximumSize(new Dimension(780, 74));
+            getModel().addChangeListener(e -> repaint());
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+            boolean encima = getModel().isRollover();
+            java.awt.Color acento = TemaInterfaz.ACENTO;
+            g2.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(acento.getRed(), acento.getGreen(),
+                    acento.getBlue(), encima ? 70 : 42), w, h, new java.awt.Color(acento.getRed(), acento.getGreen(),
+                    acento.getBlue(), 8)));
+            java.awt.geom.RoundRectangle2D caja = new java.awt.geom.RoundRectangle2D.Float(1, 1, w - 2, h - 2, 22, 22);
+            g2.fill(caja);
+            g2.setColor(new java.awt.Color(acento.getRed(), acento.getGreen(), acento.getBlue(), encima ? 200 : 120));
+            g2.setStroke(new java.awt.BasicStroke(1.5f));
+            g2.draw(caja);
+            // Un destello dibujado (la tipografía de la marca no trae «✦»).
+            java.awt.geom.Path2D destello = new java.awt.geom.Path2D.Float();
+            float cx = 30;
+            float cy = 27;
+            float r = 7;
+            destello.moveTo(cx, cy - r);
+            destello.quadTo(cx + 1.3f, cy - 1.3f, cx + r, cy);
+            destello.quadTo(cx + 1.3f, cy + 1.3f, cx, cy + r);
+            destello.quadTo(cx - 1.3f, cy + 1.3f, cx - r, cy);
+            destello.quadTo(cx - 1.3f, cy - 1.3f, cx, cy - r);
+            g2.setColor(acento);
+            g2.fill(destello);
+            g2.setFont(TemaInterfaz.fuenteMarca(17));
+            g2.setColor(TemaInterfaz.TEXTO);
+            g2.drawString(getText(), 46, 32);
+            g2.setFont(getFont().deriveFont(12f));
+            g2.setColor(TemaInterfaz.TENUE);
+            g2.drawString("Python, Java, Kotlin, Go, Rust, Pascal, COBOL y muchos más, con un primer programa listo",
+                    22, 54);
+            // Fila de íconos a la derecha.
+            int lado = 24;
+            int paso = lado + 5;
+            int x = w - 20 - MUESTRA.length * paso + 5;
+            for (int i = 0; i < MUESTRA.length; i++) {
+                java.awt.Color c = new java.awt.Color(Integer.parseInt(MUESTRA[i][1], 16));
+                int xi = x + i * paso;
+                int yi = (h - lado) / 2 + (encima ? (i % 2 == 0 ? -2 : 2) : 0);
+                g2.setColor(c);
+                g2.fill(new java.awt.geom.RoundRectangle2D.Float(xi, yi, lado, lado, 8, 8));
+                g2.setFont(TemaInterfaz.fuenteMarca(MUESTRA[i][0].length() > 2 ? 8 : 10));
+                java.awt.FontMetrics fm = g2.getFontMetrics();
+                g2.setColor(DialogoLenguajes.textoSobre(c));
+                g2.drawString(MUESTRA[i][0], xi + (lado - fm.stringWidth(MUESTRA[i][0])) / 2f,
+                        yi + (lado + fm.getAscent() - fm.getDescent()) / 2f);
+            }
+            g2.dispose();
         }
     }
 

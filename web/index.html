@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Códice · editor de código en español</title>
+  <meta name="description" content="Códice es un editor de código hecho en español: multicursor, Emmet, GitHub con commits sugeridos, pomodoro y valor por hora en CLP, guías de Docker y AWS, y una tipografía propia.">
+  <meta name="theme-color" content="#140D27">
+  <meta property="og:title" content="Códice · editor de código en español">
+  <meta property="og:description" content="Código, tiempo, plata y sprint en un solo lugar. Hecho con amor por Ignacio Díaz.">
+  <meta property="og:image" content="img/icono.png">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fuentes/CodiceMono-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <canvas id="cielo" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="barra">
+    <a class="marca" href="#inicio" aria-label="Códice, inicio">c<span class="o">ó</span>dice<span class="cursor"></span></a>
+    <nav aria-label="Secciones">
+      <a href="#funciones">Funciones</a>
+      <a href="#guias">Guías</a>
+      <a href="#comunidad" id="nav-comunidad" hidden>Comunidad</a>
+      <a href="#apoyar">Apoyar</a>
+      <a class="boton boton-chico" href="#descargar">Descargar</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <!-- Portada -->
+    <section class="portada">
+      <div class="portada-texto">
+        <p class="eyebrow">editor de código en español</p>
+        <h1>Escribe código.<br><span class="script">Con alma.</span></h1>
+        <p class="bajada">Códice junta tu código, tu tiempo, tu plata y tu sprint en un solo lugar. Rápido, bonito y hecho para devs y diseñadores que hablan nuestro idioma.</p>
+        <div class="acciones">
+          <a class="boton" href="#descargar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+            Descargar Códice
+          </a>
+          <a class="boton boton-fantasma" href="#funciones">Ver qué trae</a>
+        </div>
+        <p class="nota">macOS (Apple Silicon) · Windows y Linux con Java 17</p>
+      </div>
+      <div class="portada-icono">
+        <div class="halo" aria-hidden="true"></div>
+        <img src="img/icono-512.png" width="512" height="512" alt="Ícono de Códice: un libro abierto que ilumina la noche, con una ó rosa flotando">
+      </div>
+    </section>
+
+    <!-- Video: Códice en acción -->
+    <section class="seccion seccion-demo" id="demo" aria-label="Video de Códice en acción">
+      <p class="eyebrow">míralo en acción</p>
+      <h2>Códice tiene <span class="script">Aura</span></h2>
+
+      <div class="reproductor" id="reproductor" data-estado="portada">
+        <div class="pantalla" id="pantalla">
+          <div class="lienzo" id="lienzo">
+            <div class="demo-app">
+              <div class="ventana-barra">
+                <span class="semaforo"><i></i><i></i><i></i></span>
+                <span class="pestana activa" id="demo-pestana">menu.html</span>
+                <span class="pestana" id="demo-pestana-2">estilos.scss</span>
+              </div>
+              <div class="demo-cuerpo">
+                <aside class="actividad" aria-hidden="true">
+                  <i class="burbuja activa" id="demo-b-archivos"></i><i class="burbuja" id="demo-b-git"></i><i class="burbuja" id="demo-b-tiempo"></i><i class="burbuja" id="demo-b-guias"></i>
+                </aside>
+                <div class="demo-git" id="demo-git">
+                  <p class="demo-git-rama">⎇ Rama feat/WEB-123</p>
+                  <p class="demo-git-titulo">Qué cambiaste</p>
+                  <div class="demo-git-mensaje" id="demo-mensaje"></div>
+                  <div class="demo-git-botones"><span class="demo-btn" id="demo-sugerir">✦ Sugerir</span><span class="demo-btn principal" id="demo-commit">Commit (2)</span></div>
+                  <p class="demo-git-consejo" id="demo-consejo">◆ Cambias código sin tocar pruebas: ¿falta un test?</p>
+                  <ul class="demo-git-archivos"><li><b>N</b> menu.html</li><li><b class="m">M</b> estilos.scss</li></ul>
+                </div>
+                <pre class="codigo demo-codigo" id="demo-codigo"></pre>
+              </div>
+              <div class="ventana-pie">
+                <span>⎇ feat/WEB-123</span><span id="demo-lenguaje">HTML</span>
+                <span class="demo-pomodoro" id="demo-pomodoro">🍅 25:00</span><span id="demo-hoy">Hoy 3 h 12 min · $ 59.600</span>
+              </div>
+            </div>
+
+            <div class="demo-tecla" id="demo-tecla"></div>
+            <div class="demo-tiempo" id="demo-tiempo">
+              <p class="demo-tiempo-titulo">Tiempo · esta semana</p>
+              <div class="demo-barras"><i style="--h:40%"></i><i style="--h:75%"></i><i style="--h:55%"></i><i style="--h:90%"></i><i class="hoy" style="--h:65%"></i></div>
+              <p>Tu hora vale <b id="demo-valor">$ 18.640</b><small>con boleta de honorarios incluida</small></p>
+            </div>
+            <div class="demo-guia" id="demo-guia">
+              <p class="demo-guia-meta">GUÍA · DOCKER DESDE CERO · PASO 8 DE 12</p>
+              <h4>Construye la imagen</h4>
+              <p>«-t» le pone nombre a tu imagen y el punto significa «usa esta carpeta».</p>
+              <code>docker build -t portafolio .</code>
+              <div class="demo-guia-pie"><span class="demo-btn" id="demo-comprobar">Comprobar</span><span class="demo-estado" id="demo-estado"></span></div>
+            </div>
+            <div class="demo-tarjeta demo-musica" id="demo-musica">
+              <div class="demo-vinilo"><span>ó</span></div>
+              <div>
+                <p class="demo-meta">SALA DE MÚSICA · ACOMPAÑANDO TU FOCO</p>
+                <p class="demo-musica-titulo">Noches de código</p>
+                <p class="demo-gris">Compuesta por Códice · o tus temas de Suno</p>
+                <div class="demo-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="demo-tarjeta demo-moneda" id="demo-moneda">
+              <p class="demo-meta">TIEMPO · TU HORA VALE</p>
+              <div class="demo-monedas"><span data-m="CLP">CLP</span><span data-m="USD">USD</span><span data-m="EUR">EUR</span></div>
+              <p class="demo-grande" id="demo-tarifa">$ 18.640</p>
+              <p class="demo-gris" id="demo-retencion">Boleta de honorarios: retención 15,25 % incluida</p>
+            </div>
+            <div class="demo-tarjeta demo-radar" id="demo-radar">
+              <div class="demo-radar-cabeza"><span class="demo-puntaje" id="demo-puntaje">92</span><div><p class="demo-meta">RADAR DE CALIDAD</p><p>Proyecto sano, con un pendiente urgente</p></div></div>
+              <ul>
+                <li class="grave">🔑 Clave de AWS en <code>config.js:12</code> · no la subas</li>
+                <li>⚠ Error tragado en <code>pago.js:48</code></li>
+                <li>✎ Función de 120 líneas en <code>checkout.js</code></li>
+              </ul>
+            </div>
+            <div class="demo-tarjeta demo-arq" id="demo-arq">
+              <p class="demo-meta">ARQUITECTURA DEL PROYECTO</p>
+              <p class="demo-arq-estilo">Por funcionalidad</p>
+              <div class="demo-chips">
+                <span>◆ Observer <b>4</b></span><span>◆ Fábrica <b>18</b></span><span>◆ Command <b>2</b></span>
+                <span>◆ Repositorio <b>6</b></span><span>◆ Fachada <b>2</b></span><span class="anti">⚠ Objeto dios <b>1</b></span>
+              </div>
+              <p class="demo-gris">Doble clic en un patrón y te lleva al código.</p>
+            </div>
+            <div class="demo-tarjeta demo-correo" id="demo-correo">
+              <p class="demo-meta">RESUMEN SEMANAL · BORRADOR DE CORREO</p>
+              <p class="demo-correo-asunto">Códice · Resumen semanal del 12 al 18 de octubre</p>
+              <pre>TIEMPO   18 h 40 min · valor estimado $ 348.000
+COMMITS  23 · feat 11 · fix 7 · test 5
+ENTREGAS ✓ Maqueta  ✓ Checkout  → Demo (vie)
+
+PARA LA PRÓXIMA SEMANA
+· 11 funciones nuevas: reserva un rato para pruebas.</pre>
+            </div>
+            <div class="demo-tarjeta demo-unico" id="demo-unico">
+              <p class="demo-meta">LO QUE TRAE CÓDICE, SIN EXTENSIONES</p>
+              <ul id="demo-unico-lista">
+                <li>Pomodoro con música que te acompaña</li>
+                <li>Tu hora en CLP, USD o EUR</li>
+                <li>Boleta y retención calculadas</li>
+                <li>Commits sugeridos estilo scrum</li>
+                <li>Resumen semanal por correo</li>
+                <li>Radar de calidad y patrones de diseño</li>
+                <li>Guías de Docker, AWS y Jira</li>
+                <li>Tipografía propia y todo en español</li>
+              </ul>
+            </div>
+            <div class="demo-toast" id="demo-toast"></div>
+            <div class="demo-final" id="demo-final">
+              <img src="img/icono-512.png" alt="" width="120" height="120">
+              <p class="marca">c<span class="o">ó</span>dice<span class="cursor"></span></p>
+              <p class="demo-final-texto">macOS, Windows y Linux · hecho en Chile</p>
+            </div>
+            <p class="demo-subtitulo" id="demo-subtitulo" aria-live="polite"></p>
+          </div>
+
+          <button class="demo-portada" id="demo-play" type="button" aria-label="Reproducir el video de Códice">
+            <span class="demo-play-boton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg></span>
+            <span class="demo-play-texto">Ver a Códice en acción · con música</span>
+          </button>
+        </div>
+
+        <div class="controles">
+          <button class="control" id="demo-pausa" type="button" aria-label="Pausar">
+            <svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+          </button>
+          <div class="progreso" id="demo-progreso" role="slider" aria-label="Avance del video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="progreso-lleno" id="demo-lleno"></div>
+          </div>
+          <span class="tiempo-texto" id="demo-reloj">0:00</span>
+          <button class="control" id="demo-sonido" type="button" aria-label="Silenciar la música" aria-pressed="false">
+            <svg class="i-sonido" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+            <svg class="i-mudo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" /></svg>
+          </button>
+          <button class="control" id="demo-completa" type="button" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="capitulos" id="demo-capitulos"></div>
+      <audio id="demo-audio" src="audio/noches-de-codigo.m4a" preload="none"></audio>
+    </section>
+
+    <!-- Funciones -->
+    <section id="funciones" class="seccion">
+      <p class="eyebrow">qué trae</p>
+      <h2>Todo lo que usas, <span class="script">sin salir del editor</span></h2>
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <div class="tarjeta-icono">⌘</div>
+          <h3>Un editor que vuela</h3>
+          <p>Multicursor, ir a la definición (F12), símbolos, plegado y archivos gigantes sin trabarse. Emmet completo y fragmentos que se adelantan a lo que escribes.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono">⎇</div>
+          <h3>GitHub como un scrum master</h3>
+          <p>Commits sugeridos al estilo Conventional Commits, con la historia (HU-12, WEB-123) al pie y consejos cuando conviene dividir. Y un resumen semanal listo para enviar por correo.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono">⏱</div>
+          <h3>Tu tiempo vale</h3>
+          <p>Pomodoro, medición automática de horas y entregas con fecha. Ve cuánto vale tu hora en pesos chilenos, con la boleta de honorarios calculada.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono">◆</div>
+          <h3>Radar y Arquitectura</h3>
+          <p>Encuentra secretos olvidados, errores tragados y funciones enormes. Descubre qué patrones de diseño usa tu proyecto y qué anti-patrones conviene atender.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono">📖</div>
+          <h3>Guías paso a paso</h3>
+          <p>Docker desde cero, publicar tu frontend en AWS y autonomía en equipo con Jira. Cada paso trae comandos listos, crea archivos y comprueba que quedó bien.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono tarjeta-icono-o">ó</div>
+          <h3>Una tipografía propia</h3>
+          <p>Códice Mono y Códice Script: redondas, legibles y con un toque de letra a mano. Porque pasas horas mirando tu código y merece verse bonito.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Guías -->
+    <section id="guias" class="seccion seccion-guias">
+      <div class="guias-texto">
+        <p class="eyebrow">para frontend y diseño</p>
+        <h2>¿Docker? ¿AWS? <span class="script">Tranqui, te acompaño.</span></h2>
+        <p>Muchos frontends y diseñadores no se llevan bien con la terminal ni con la nube. Las guías de Códice te explican el porqué de cada paso, traen los comandos con tus datos ya puestos y te dicen si quedó bien. Y puedes escribir las tuyas en Markdown para tu equipo.</p>
+      </div>
+      <ol class="pasos">
+        <li class="hecho"><span>✓</span> Instala Docker Desktop</li>
+        <li class="hecho"><span>✓</span> Tu primer contenedor</li>
+        <li class="hecho"><span>✓</span> Crea el Dockerfile</li>
+        <li class="actual"><span>4</span> Construye la imagen <code>docker build -t portafolio .</code></li>
+        <li><span>5</span> Publica en AWS con CloudFront</li>
+      </ol>
+    </section>
+
+    <!-- Descarga -->
+    <section id="descargar" class="seccion seccion-descarga">
+      <p class="eyebrow">listo en un minuto</p>
+      <h2>Descarga <span class="script">Códice</span></h2>
+      <div class="descargas">
+        <a class="descarga principal" id="descarga-mac" href="descargas/Codice-1.0.0.dmg" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8C6.9 7.4 5.4 8.3 4.6 9.7c-1.7 2.9-.4 7.2 1.2 9.6.8 1.1 1.7 2.4 3 2.3 1.2 0 1.6-.8 3.1-.8s1.8.8 3.1.8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.8-1-2.8-4zM14 5.8c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
+          <span><b>macOS</b><small>Apple Silicon · DMG · 24 MB</small></span>
+        </a>
+        <a class="descarga" id="descarga-jar" href="descargas/codice.jar" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+          <span><b>Windows y Linux</b><small>codice.jar · necesita Java 17</small></span>
+        </a>
+      </div>
+      <ol class="instalar">
+        <li><span>1</span>Abre el DMG y arrastra Códice a Aplicaciones.</li>
+        <li><span>2</span>La primera vez: clic derecho sobre Códice → <b>Abrir</b>.</li>
+        <li><span>3</span>Abre una carpeta y a escribir. ✦</li>
+      </ol>
+      <p class="nota">Tus datos se quedan en tu computador. Códice solo pregunta una vez si puede contar tu instalación (+1 anónimo); si dices que no, no envía nada.</p>
+    </section>
+
+    <!-- Comunidad -->
+    <section id="comunidad" class="seccion seccion-comunidad" hidden>
+      <p class="eyebrow">la comunidad de códice</p>
+      <h2>Somos <span class="script">cada vez más</span></h2>
+      <div class="contadores">
+        <div class="contador"><b data-contador="visitas">0</b><span>visitas</span></div>
+        <div class="contador"><b data-contador="megusta">0</b><span>me gusta</span></div>
+        <div class="contador"><b data-contador="compartidos">0</b><span>veces compartido</span></div>
+        <div class="contador"><b data-contador="descargas">0</b><span>descargas</span></div>
+        <div class="contador"><b data-contador="instalaciones">0</b><span>instalaciones</span></div>
+      </div>
+      <button class="boton boton-fantasma me-gusta" id="me-gusta" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
+        <span>Me gusta Códice</span>
+      </button>
+
+      <div class="invita">
+        <div class="invita-texto">
+          <h3>Invita y gana <span class="script">créditos IA</span></h3>
+          <p>Comparte tu enlace. Por cada persona que instala Códice con tu código, sumas <b>1 crédito</b>. Los créditos se podrán usar en <b>Códice IA</b> cuando la lancemos: te avisaremos aquí.</p>
+        </div>
+        <div class="invita-caja">
+          <label for="mi-enlace">Tu enlace</label>
+          <div class="invita-fila">
+            <input id="mi-enlace" type="text" readonly>
+            <button class="boton boton-chico" id="copiar-enlace" type="button">Copiar</button>
+          </div>
+          <p class="invita-codigo">Tu código: <b id="mi-codigo">…</b></p>
+          <div class="invita-numeros">
+            <span><b id="ref-descargas">0</b> descargas con tu enlace</span>
+            <span><b id="ref-instalaciones">0</b> instalaciones</span>
+            <span class="creditos"><b id="ref-creditos">0</b> créditos IA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section id="newsletter" class="seccion seccion-newsletter">
+      <form class="banner-news" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="sitio-web" id="form-news">
+        <input type="hidden" name="form-name" value="newsletter">
+        <input type="hidden" name="subject" value="Nueva suscripción al newsletter de Códice">
+        <p class="trampa" aria-hidden="true"><label>No llenes esto: <input name="sitio-web" tabindex="-1" autocomplete="off"></label></p>
+        <div class="news-texto">
+          <div class="news-icono" aria-hidden="true">✉</div>
+          <div>
+            <h3>Novedades de Códice, <span class="script">directo a tu correo</span></h3>
+            <p>Una o dos veces al mes: versiones nuevas, guías y trucos para programar mejor. Sin spam, y te das de baja con un clic.</p>
+          </div>
+        </div>
+        <div class="news-campos">
+          <div class="news-fila">
+            <label class="visualmente-oculto" for="news-correo">Tu correo</label>
+            <input id="news-correo" type="email" name="email" placeholder="tu@correo.com" required autocomplete="email">
+            <button class="boton" type="submit">Suscribirme</button>
+          </div>
+          <label class="news-acepto">
+            <input type="checkbox" name="acepto" value="si" required>
+            Acepto recibir correos de Códice. Puedo darme de baja cuando quiera.
+          </label>
+          <p class="news-estado" id="news-estado" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Apoyo -->
+    <section id="apoyar" class="seccion seccion-apoyo">
+      <div class="corazon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
+      </div>
+      <h2><span class="script">Hecho con amor</span></h2>
+      <p class="carta">Códice lo creó <b>Ignacio Díaz</b>, un dev apasionado por el buen código, con cariño, café y muchas noches de teclado. Tu aporte ayuda muchísimo: se convierte en funciones nuevas, guías y arreglos.</p>
+      <p class="promesa">✦ Códice respeta tu concentración: <b>sin anuncios, sin recordatorios de suscripción y sin paywalls</b> que te interrumpan mientras programas.</p>
+      <div class="apoyos">
+        <a class="boton" id="apoyo-paypal" href="#" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
+          Apoyar con PayPal
+        </a>
+        <button class="boton boton-fantasma" id="apoyo-transferencia" type="button" hidden>Transferencia en Chile</button>
+        <button class="boton boton-fantasma" id="apoyo-compartir" type="button">Compartir Códice</button>
+      </div>
+      <div class="datos" id="datos-transferencia" hidden>
+        <dl id="datos-lista"></dl>
+        <button class="boton boton-chico" id="copiar-datos" type="button">Copiar datos</button>
+      </div>
+      <p class="nota" id="apoyo-pronto">Muy pronto: apoyo con PayPal. Mientras tanto, compartir Códice también ayuda muchísimo. ♥</p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="pie-contadores" id="pie-contadores" hidden>
+      <div class="pie-dato" title="Visitas (una por persona y por día)">
+        <span class="pie-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></span>
+        <b data-pie="visitas">0</b><span>visitas</span>
+      </div>
+      <div class="pie-dato" title="Descargas">
+        <span class="pie-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg></span>
+        <b data-pie="descargas">0</b><span>descargas</span>
+      </div>
+      <div class="pie-dato" title="Veces compartido">
+        <span class="pie-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3" /></svg></span>
+        <b data-pie="compartidos">0</b><span>compartidos</span>
+      </div>
+      <button class="pie-dato pie-megusta" id="pie-megusta" type="button" title="Dale me gusta a Códice">
+        <span class="pie-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg></span>
+        <b data-pie="megusta">0</b><span>me gusta</span>
+      </button>
+    </div>
+    <p class="pie-creador" id="pie-creador" hidden>Modo creador: tus visitas no se cuentan en este navegador.</p>
+    <a class="marca marca-chica" href="#inicio">c<span class="o">ó</span>dice<span class="cursor"></span></a>
+    <p>Hecho en Chile por Ignacio Díaz, con amor y Java ☕ · © 2026 Códice</p>
+    <p class="nota">Tipografías derivadas de Victor Mono (<a href="fuentes/OFL-VictorMono.txt">licencia OFL</a>).</p>
+  </footer>
+
+  <div class="invitado" id="invitado" hidden>
+    <span>♥ Te invitaron a Códice. Al abrirlo por primera vez, escribe el código <b id="codigo-invitado"></b>.</span>
+    <button type="button" id="cerrar-invitado" aria-label="Cerrar">×</button>
+  </div>
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+  <script src="apoyo.js"></script>
+  <script src="app.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

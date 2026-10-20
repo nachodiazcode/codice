@@ -75,7 +75,7 @@ final class FranjaPulso extends JPanel {
     private void refrescar() {
         long tarifa = tiempo.almacen().tarifaDe(tiempo.proyecto());
         String hoy = Finanzas.horas(tiempo.hoy());
-        String plata = tarifa > 0 ? "  ·  " + Finanzas.clp(tiempo.valorHoy()) : "";
+        String plata = tarifa > 0 ? "  ·  " + Finanzas.dinero(tiempo.valorHoy(), tiempo.almacen().config().moneda()) : "";
         izquierda.setText(tiempo.nombreProyecto() + "   hoy " + hoy + plata);
 
         Pomodoro p = tiempo.pomodoro();

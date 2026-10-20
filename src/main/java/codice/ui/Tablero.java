@@ -173,7 +173,7 @@ final class Tablero extends JComponent {
                 host.fuente(puntos);
             }
         } else {
-            codice.sala.Motor.unico().volumen(t);
+            codice.sala.Reproductor.unico().volumen(t);
         }
         repaint();
     }
@@ -428,7 +428,7 @@ final class Tablero extends JComponent {
         int renglon = 17;
         int y0 = (ALTO - renglon * 2) / 2;
         float letra = (host.fuente() - LETRA_MIN) / (float) (LETRA_MAX - LETRA_MIN);
-        float volumen = codice.sala.Motor.unico().volumen();
+        float volumen = codice.sala.Reproductor.unico().volumen();
         letraRect = deslizadorH(g, x, y0, etiqueta, pista, "Letra", letra, host.fuente() + " px",
                 neon(p.funcion()), dibujar);
         volumenRect = deslizadorH(g, x, y0 + renglon, etiqueta, pista, "Volumen", volumen,

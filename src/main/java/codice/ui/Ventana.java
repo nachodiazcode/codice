@@ -191,12 +191,17 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
 
             @Override
             public void sala() {
-                Sala.mostrar(frame);
+                mostrarSala();
             }
 
             @Override
             public void clonar() {
                 clonarProyecto();
+            }
+
+            @Override
+            public void lenguajes() {
+                elegirLenguajeInicio();
             }
 
             @Override
@@ -251,7 +256,7 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
         actividad.agregar(new BarraActividad.Item("complementos", "Complementos (⌘⇧X)",
                 BarraActividad.Dibujo.COMPLEMENTOS, false, this::mostrarComplementos));
         actividad.agregar(new BarraActividad.Item("musica", "Sala de música", BarraActividad.Dibujo.MUSICA, true,
-                () -> Sala.mostrar(frame)));
+                () -> mostrarSala()));
         actividad.agregar(new BarraActividad.Item("cronometro", "Cronómetro", BarraActividad.Dibujo.CRONOMETRO, true,
                 this::mostrarCronometro));
         actividad.agregar(new BarraActividad.Item("notas", "Notas", BarraActividad.Dibujo.NOTAS, true, this::mostrarCuaderno));
@@ -385,6 +390,10 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
         avisoApoyo.setInitialDelay(45_000);
         avisoApoyo.start();
         resumen.iniciar();
+        conectarSala();
+        Timer comunidad = new Timer(25_000, e -> ofrecerContarInstalacion());
+        comunidad.setRepeats(false);
+        comunidad.start();
         estado.mostrar(null, null);
         TemaInterfaz.alCambiar(this::repintar);
     }
@@ -687,8 +696,9 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
         o.add(orden("vista.normal", "Fuente normal", Atajos.tecla(KeyEvent.VK_0, false), this::fuenteNormal));
         o.add(orden("vista.tablero", "Tablero retro", null, this::alternarTablero));
         o.add(orden("vista.temaSiguiente", "Tema siguiente", null, () -> cambiarTema(1)));
-        o.add(orden("vista.sala", "Sala de música…", null, () -> Sala.mostrar(frame)));
+        o.add(orden("vista.sala", "Sala de música…", null, () -> mostrarSala()));
         o.add(orden("lenguaje.elegir", "Elegir lenguaje y framework…", null, this::elegirOficio));
+        o.add(orden("proyecto.lenguaje", "Nuevo proyecto: elige tu lenguaje…", null, this::elegirLenguajeInicio));
         // ⌘⇧K borra la línea, como en VS Code. Los complementos van en ⌘⇧X.
         o.add(orden("complementos", "Complementos…", Atajos.tecla(KeyEvent.VK_X, true), this::mostrarComplementos));
         o.add(orden("pizarra.abrir", "Pizarra Scrum del equipo", Atajos.tecla(KeyEvent.VK_B, true),
@@ -767,6 +777,82 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
     @Override
     public void resumenSemanal() {
         resumen.mostrar();
+    }
+
+    private void mostrarSala() {
+        Sala.mostrar(frame, new Sala.Anfitrion() {
+            @Override
+            public boolean acompanarPomodoro() {
+                return ajustes.salaPomodoro();
+            }
+
+            @Override
+            public void acompanarPomodoro(boolean valor) {
+                ajustes.salaPomodoro(valor);
+            }
+        });
+    }
+
+    private codice.tiempo.Pomodoro.Fase faseAnterior = codice.tiempo.Pomodoro.Fase.INACTIVO;
+
+    /** La música marca el botón de la Sala y, si se pidió, sigue al pomodoro: suena en el foco, calla en la pausa. */
+    private void conectarSala() {
+        codice.sala.Reproductor sala = codice.sala.Reproductor.unico();
+        sala.alCambiar(() -> javax.swing.SwingUtilities.invokeLater(() -> actividad.insignia("musica", sala.sonando())));
+        tiempo.alCambiar(() -> {
+            codice.tiempo.Pomodoro p = tiempo.pomodoro();
+            codice.tiempo.Pomodoro.Fase fase = p.corriendo() ? p.fase() : codice.tiempo.Pomodoro.Fase.INACTIVO;
+            if (fase == faseAnterior || !ajustes.salaPomodoro()) {
+                faseAnterior = fase;
+                return;
+            }
+            faseAnterior = fase;
+            if (fase == codice.tiempo.Pomodoro.Fase.FOCO) {
+                sala.tocar();
+            } else {
+                sala.pausar();
+            }
+        });
+    }
+
+    /** Una sola vez, y solo con la web publicada: ¿se puede sumar esta instalación al contador? */
+    private void ofrecerContarInstalacion() {
+        String web = codice.comunidad.Comunidad.web();
+        if (web.isEmpty() || ajustes.suspendido() || ajustes.comunidadPreguntada()) {
+            return;
+        }
+        notificaciones.agregarUnaVez("comunidad", "¿Nos ayudas a contar? Suma tu instalación de Códice (+1 anónimo) ♥",
+                () -> preguntarInstalacion(web));
+    }
+
+    private void preguntarInstalacion(String web) {
+        JTextField codigo = new JTextField(14);
+        codigo.putClientProperty("JTextField.placeholderText", "Opcional");
+        JPanel panel = new JPanel(new java.awt.GridLayout(0, 1, 0, 6));
+        panel.add(new JLabel("<html><body style='width:340px'>Códice no envía nada sin tu permiso. Si aceptas, "
+                + "se suma <b>+1</b> al contador de instalaciones de la web, sin tu nombre ni datos de tu equipo."
+                + "</body></html>"));
+        panel.add(new JLabel("¿Te invitó alguien? Escribe su código y le das un crédito:"));
+        panel.add(codigo);
+        Object[] opciones = {"Sí, contar mi instalación", "No, gracias"};
+        int r = JOptionPane.showOptionDialog(frame, panel, "Comunidad de Códice", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE, null, opciones, opciones[0]);
+        if (r == JOptionPane.CLOSED_OPTION) {
+            return;
+        }
+        ajustes.comunidadPreguntada(true);
+        if (r != 0) {
+            return;
+        }
+        String escrito = codigo.getText();
+        if (!escrito.isBlank() && codice.comunidad.Comunidad.normalizarCodigo(escrito) == null) {
+            avisar("Ese código no parece válido; igual contamos tu instalación.");
+        }
+        new Thread(() -> {
+            boolean ok = codice.comunidad.Comunidad.contarInstalacion(web, escrito);
+            javax.swing.SwingUtilities.invokeLater(() -> avisar(ok ? "¡Gracias por sumarte a la comunidad! ♥"
+                    : "No se pudo contar ahora (sin conexión). No pasa nada."));
+        }, "codice-comunidad").start();
     }
 
     private void mostrarGit() {
@@ -1218,6 +1304,24 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
                 }
             }
         }, avanceGuias, guiaId);
+    }
+
+    /** El catálogo de lenguajes: crea el proyecto con su primer programa, lo abre y dice cómo correrlo. */
+    private void elegirLenguajeInicio() {
+        DialogoLenguajes.Eleccion e = DialogoLenguajes.elegir(frame);
+        if (e == null) {
+            return;
+        }
+        try {
+            NuevoProyecto.Creado creado = NuevoProyecto.crearDesde(e.padre(), e.nombre(), e.inicio());
+            abrirCarpeta(creado.carpeta());
+            if (creado.principal() != null) {
+                abrirArchivo(creado.principal());
+            }
+            avisar("¡Listo! Para ejecutarlo: " + e.inicio().ejecutar());
+        } catch (IOException ex) {
+            error("No se pudo crear el proyecto.", ex);
+        }
     }
 
     /** Pide la dirección del repositorio y dónde dejarlo; clona en segundo plano y abre la carpeta. */
@@ -2097,6 +2201,7 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
 
         JMenu archivo = new JMenu("Archivo");
         archivo.add(item("archivo.nuevo"));
+        archivo.add(item("proyecto.lenguaje"));
         archivo.add(item("archivo.proyecto"));
         archivo.add(item("archivo.proyectoVacio"));
         archivo.add(item("archivo.abrir"));
@@ -2355,6 +2460,6 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
     }
 
     private static Image icono() {
-        return Icono.dibujar(256);
+        return Icono.cargar(512);
     }
 }
