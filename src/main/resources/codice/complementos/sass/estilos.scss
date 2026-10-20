@@ -1,0 +1,16 @@
+$tinta: #e0b07a;
+$fondo: #1b1a18;
+
+.panel {
+  background: $fondo;
+  color: #e7e3da;
+
+  h1 {
+    color: $tinta;
+  }
+
+  button:hover {
+    background: $tinta;
+    color: $fondo;
+  }
+}

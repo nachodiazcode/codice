@@ -1,0 +1,16 @@
+Codice Mono y Codice Script
+===========================
+
+Las tipografias oficiales de Codice. Son versiones modificadas de Victor Mono
+(Copyright (c) 2021, Rune Bjornaeras, https://github.com/rubjo), distribuidas bajo la
+SIL Open Font License 1.1 (ver OFL-VictorMono.txt).
+
+Codice Mono (Regular, Bold, Italic): letra de codigo con trazo algo mas grueso y esquinas redondeadas.
+  - a de un solo piso, como la letra de un codice manuscrito.
+  - cero con una marca corta, siete tachado y nueve con cola.
+  - f g y k z v w r l h j b p q x t en letra manuscrita.
+Codice Script (Regular, Italic): la cursiva de Victor Mono enderezada, 100% manuscrita, con el mismo trazo.
+
+Las ligaduras (=>, !==, &&, ...) se conservan. Las familias se llaman "Codice Mono" y
+"Codice Script" y los metadatos registran la modificacion.
+Se regeneran con herramientas/derivar-fuente.py a partir de herramientas/origen.

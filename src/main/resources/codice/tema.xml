@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE RSyntaxTheme SYSTEM "theme.dtd">
+
+<!-- Tema Tinta: escritorio oscuro y cálido para Códice. -->
+<RSyntaxTheme version="1.0">
+    <background color="23211E"/>
+    <caret color="F3EFE6"/>
+    <selection useFG="true" fg="E7E3DA" bg="3D4A55" roundedEdges="false"/>
+    <currentLineHighlight color="2C2A26" fade="false"/>
+    <marginLine fg="3A3834"/>
+    <markAllHighlight color="5C5130"/>
+    <markOccurrencesHighlight color="3A3834" border="false"/>
+    <matchedBracket fg="E0B07A" bg="34322E" highlightBoth="true" animate="true"/>
+    <hyperlinks fg="8FC8C2"/>
+    <secondaryLanguages>
+        <language index="1" bg="262420"/>
+        <language index="2" bg="242622"/>
+        <language index="3" bg="262220"/>
+    </secondaryLanguages>
+    <gutterBackground color="23211E"/>
+    <gutterBorder color="23211E"/>
+    <lineNumbers fg="6F6A62" currentFG="E7E3DA"/>
+    <foldIndicator fg="6F6A62" armedFg="E0B07A" iconBg="23211E" iconArmedBg="34322E"/>
+    <iconRowHeader activeLineRange="3A3834" inheritsGutterBG="true"/>
+    <tokenStyles>
+        <style token="IDENTIFIER" fg="E7E3DA"/>
+        <style token="RESERVED_WORD" fg="E3896C" bold="false"/>
+        <style token="RESERVED_WORD_2" fg="E0B07A" bold="false"/>
+        <style token="ANNOTATION" fg="E0B07A"/>
+        <style token="COMMENT_DOCUMENTATION" fg="7E786E" italic="true"/>
+        <style token="COMMENT_EOL" fg="7E786E" italic="true"/>
+        <style token="COMMENT_MULTILINE" fg="7E786E" italic="true"/>
+        <style token="COMMENT_KEYWORD" fg="E0B07A"/>
+        <style token="COMMENT_MARKUP" fg="7E786E"/>
+        <style token="FUNCTION" fg="8FC8C2"/>
+        <style token="DATA_TYPE" fg="E0B07A"/>
+        <style token="LITERAL_BOOLEAN" fg="C9A6E0"/>
+        <style token="LITERAL_NUMBER_DECIMAL_INT" fg="C9A6E0"/>
+        <style token="LITERAL_NUMBER_FLOAT" fg="C9A6E0"/>
+        <style token="LITERAL_NUMBER_HEXADECIMAL" fg="C9A6E0"/>
+        <style token="LITERAL_STRING_DOUBLE_QUOTE" fg="D6C48A"/>
+        <style token="LITERAL_CHAR" fg="D6C48A"/>
+        <style token="LITERAL_BACKQUOTE" fg="D6C48A"/>
+        <style token="MARKUP_TAG_DELIMITER" fg="8D877C"/>
+        <style token="MARKUP_TAG_NAME" fg="E3896C"/>
+        <style token="MARKUP_TAG_ATTRIBUTE" fg="E0B07A"/>
+        <style token="MARKUP_TAG_ATTRIBUTE_VALUE" fg="D6C48A"/>
+        <style token="MARKUP_COMMENT" fg="7E786E"/>
+        <style token="MARKUP_DTD" fg="C9A6E0"/>
+        <style token="MARKUP_PROCESSING_INSTRUCTION" fg="C9A6E0"/>
+        <style token="MARKUP_CDATA" fg="E7E3DA"/>
+        <style token="MARKUP_CDATA_DELIMITER" fg="E0B07A"/>
+        <style token="MARKUP_ENTITY_REFERENCE" fg="C9A6E0"/>
+        <style token="OPERATOR" fg="E3896C"/>
+        <style token="PREPROCESSOR" fg="C9A6E0"/>
+        <style token="REGEX" fg="C9A6E0"/>
+        <style token="SEPARATOR" fg="E7E3DA"/>
+        <style token="VARIABLE" fg="E7B08A"/>
+        <style token="WHITESPACE" fg="E7E3DA"/>
+        <style token="ERROR_IDENTIFIER" fg="E7E3DA" bg="8C3A32"/>
+        <style token="ERROR_NUMBER_FORMAT" fg="E7E3DA" bg="8C3A32"/>
+        <style token="ERROR_STRING_DOUBLE" fg="E7E3DA" bg="8C3A32"/>
+        <style token="ERROR_CHAR" fg="E7E3DA" bg="8C3A32"/>
+    </tokenStyles>
+</RSyntaxTheme>

@@ -1,0 +1,101 @@
+#!/bin/sh
+# Arranca Códice. Compila el jar la primera vez.
+#   codice              abre la última carpeta
+#   codice .            abre la carpeta actual (como «code .»)
+#   codice archivo.py   abre un archivo
+#   codice --esperar …  no suelta la terminal hasta cerrar Códice
+#   codice --instalar   deja el comando «codice» disponible en cualquier terminal
+set -e
+
+# Sigue el enlace: «codice» suele ser un enlace en ~/.local/bin hacia esta carpeta.
+YO="$0"
+while [ -L "$YO" ]; do
+  DESTINO=$(readlink "$YO")
+  case "$DESTINO" in
+    /*) YO="$DESTINO" ;;
+    *) YO="$(dirname "$YO")/$DESTINO" ;;
+  esac
+done
+ROOT=$(CDPATH= cd -- "$(dirname "$YO")" && pwd)
+JAR="$ROOT/target/codice.jar"
+
+if [ "$1" = "--instalar" ]; then
+  CARPETA="$HOME/.local/bin"
+  mkdir -p "$CARPETA"
+  ln -sf "$ROOT/codice" "$CARPETA/codice"
+  echo "Listo: $CARPETA/codice -> $ROOT/codice"
+  case ":$PATH:" in
+    *":$CARPETA:"*) echo "Ya puedes escribir: codice ." ;;
+    *) echo "Agrega esta línea a tu ~/.zshrc y abre otra terminal:"
+       echo "  export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+  esac
+  exit 0
+fi
+
+ESPERAR=0
+if [ "$1" = "--esperar" ]; then
+  ESPERAR=1
+  shift
+fi
+
+if [ ! -f "$JAR" ]; then
+  "$ROOT/compilar.sh"
+fi
+
+sirve() {
+  [ -x "$1" ] && "$1" -version >/dev/null 2>&1
+}
+
+buscar_java() {
+  if [ -n "$JAVA_HOME" ] && sirve "$JAVA_HOME/bin/java"; then
+    echo "$JAVA_HOME/bin/java"
+    return
+  fi
+  for candidato in \
+    /opt/homebrew/opt/openjdk@17/bin/java \
+    /opt/homebrew/opt/openjdk/bin/java \
+    /usr/local/opt/openjdk@17/bin/java \
+    /usr/lib/jvm/java-17-openjdk/bin/java \
+    /usr/lib/jvm/java-17/bin/java
+  do
+    if sirve "$candidato"; then
+      echo "$candidato"
+      return
+    fi
+  done
+  if [ -x /usr/libexec/java_home ]; then
+    CASA=$(/usr/libexec/java_home 2>/dev/null || true)
+    if [ -n "$CASA" ] && sirve "$CASA/bin/java"; then
+      echo "$CASA/bin/java"
+      return
+    fi
+  fi
+  if command -v java >/dev/null 2>&1; then
+    CANDIDATO=$(command -v java)
+    if sirve "$CANDIDATO"; then
+      echo "$CANDIDATO"
+      return
+    fi
+  fi
+  echo ""
+}
+
+JAVA=$(buscar_java)
+if [ -z "$JAVA" ]; then
+  echo "No encuentro un JDK. Instala uno (por ejemplo: brew install openjdk@17) y vuelve a correr codice" >&2
+  exit 1
+fi
+
+# La ruta se vuelve absoluta aquí: así «codice .» abre la carpeta desde donde se escribió.
+if [ $# -gt 0 ] && [ -e "$1" ]; then
+  RUTA=$(CDPATH= cd -- "$(dirname "$1")" && pwd)/$(basename "$1")
+  shift
+  set -- "$RUTA" "$@"
+fi
+
+if [ "$ESPERAR" = 1 ]; then
+  exec "$JAVA" -jar "$JAR" "$@"
+fi
+# Como «code .»: abre la ventana y devuelve la terminal.
+mkdir -p "$HOME/.codice"
+nohup "$JAVA" -jar "$JAR" "$@" >"$HOME/.codice/ultima-sesion.log" 2>&1 &
