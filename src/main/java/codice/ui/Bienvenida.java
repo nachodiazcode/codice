@@ -41,6 +41,22 @@ final class Bienvenida extends JPanel {
 
         void sala();
 
+        /** Clona un repositorio de GitHub u otro servidor git. */
+        default void clonar() {
+        }
+
+        /** Abre la guía para instalar y configurar Docker. */
+        default void docker() {
+        }
+
+        /** Abre Arquitectura: los patrones de diseño del proyecto. */
+        default void patrones() {
+        }
+
+        /** Abre todas las guías paso a paso. */
+        default void guias() {
+        }
+
         /** Abre «Apoyar a Códice». */
         default void apoyo() {
         }
@@ -76,18 +92,37 @@ final class Bienvenida extends JPanel {
         columna.add(Box.createVerticalStrut(16));
         columna.add(sub);
         columna.add(Box.createVerticalStrut(22));
-        columna.add(fila("Nuevo proyecto", Atajos.texto(KeyEvent.VK_N, true), acciones::proyecto));
-        columna.add(fila("Nuevo proyecto vacío", "", acciones::proyectoVacio));
-        columna.add(fila("Abrir carpeta", Atajos.texto(KeyEvent.VK_O, true), acciones::carpeta));
-        columna.add(fila("Abrir archivo", Atajos.texto(KeyEvent.VK_O, false), acciones::archivo));
-        columna.add(fila("Nuevo archivo", Atajos.texto(KeyEvent.VK_N, false), acciones::nuevo));
-        columna.add(fila("Ir a archivo", Atajos.texto(KeyEvent.VK_P, false), acciones::paleta));
-        columna.add(fila("Comandos", Atajos.texto(KeyEvent.VK_P, true), acciones::comandos));
-        columna.add(fila("Buscar", Atajos.texto(KeyEvent.VK_F, false), acciones::buscar));
-        columna.add(fila("Consola", Atajos.texto(KeyEvent.VK_J, false), acciones::consola));
-        columna.add(fila("Complementos", Atajos.texto(KeyEvent.VK_X, true), acciones::complementos));
-        columna.add(fila("Elegir lenguaje", "", acciones::oficio));
-        columna.add(fila("Sala de música", "", acciones::sala));
+        JPanel empezar = seccion("EMPEZAR");
+        empezar.add(fila("Nuevo proyecto", Atajos.texto(KeyEvent.VK_N, true), acciones::proyecto));
+        empezar.add(fila("Nuevo proyecto vacío", "", acciones::proyectoVacio));
+        empezar.add(fila("Clonar proyecto", "", acciones::clonar));
+        empezar.add(fila("Abrir carpeta", Atajos.texto(KeyEvent.VK_O, true), acciones::carpeta));
+        empezar.add(fila("Abrir archivo", Atajos.texto(KeyEvent.VK_O, false), acciones::archivo));
+        empezar.add(fila("Nuevo archivo", Atajos.texto(KeyEvent.VK_N, false), acciones::nuevo));
+        empezar.add(Box.createVerticalStrut(14));
+        empezar.add(titular("APRENDER"));
+        empezar.add(fila("Instalar y configurar Docker", "", acciones::docker));
+        empezar.add(fila("Patrones de diseño", Atajos.texto(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_A,
+                Atajos.MENU | KeyEvent.ALT_DOWN_MASK)),
+                acciones::patrones));
+        empezar.add(fila("Guías paso a paso", "", acciones::guias));
+
+        JPanel herramientas = seccion("HERRAMIENTAS");
+        herramientas.add(fila("Ir a archivo", Atajos.texto(KeyEvent.VK_P, false), acciones::paleta));
+        herramientas.add(fila("Comandos", Atajos.texto(KeyEvent.VK_P, true), acciones::comandos));
+        herramientas.add(fila("Buscar", Atajos.texto(KeyEvent.VK_F, false), acciones::buscar));
+        herramientas.add(fila("Consola", Atajos.texto(KeyEvent.VK_J, false), acciones::consola));
+        herramientas.add(fila("Complementos", Atajos.texto(KeyEvent.VK_X, true), acciones::complementos));
+        herramientas.add(fila("Elegir lenguaje", "", acciones::oficio));
+        herramientas.add(fila("Sala de música", "", acciones::sala));
+
+        JPanel columnas = new JPanel(new java.awt.GridLayout(1, 2, 44, 0));
+        columnas.setOpaque(false);
+        columnas.setAlignmentX(LEFT_ALIGNMENT);
+        columnas.add(empezar);
+        columnas.add(herramientas);
+        columnas.setMaximumSize(new Dimension(780, Integer.MAX_VALUE));
+        columna.add(columnas);
         filaApoyo.setOpaque(false);
         filaApoyo.setAlignmentX(LEFT_ALIGNMENT);
         filaApoyo.setMaximumSize(new Dimension(460, 34));
@@ -134,10 +169,36 @@ final class Bienvenida extends JPanel {
         }
     }
 
+    private static JPanel seccion(String titulo) {
+        JPanel p = new JPanel();
+        p.setOpaque(false);
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.add(titular(titulo));
+        return p;
+    }
+
+    private static Titulo titular(String texto) {
+        Titulo l = new Titulo(texto);
+        l.setAlignmentX(LEFT_ALIGNMENT);
+        return l;
+    }
+
+    /** El título chico de cada grupo: tenue, en mayúsculas, con aire abajo. */
+    private static final class Titulo extends JLabel {
+        Titulo(String texto) {
+            super(texto);
+            setFont(getFont().deriveFont(java.awt.Font.BOLD, 10.5f));
+            setForeground(TemaInterfaz.TENUE);
+            setBorder(BorderFactory.createEmptyBorder(0, 14, 6, 0));
+        }
+    }
+
     private static JPanel fila(String nombre, String atajo, Runnable accion) {
         JPanel fila = new JPanel(new BorderLayout());
         fila.setOpaque(false);
-        fila.setMaximumSize(new Dimension(460, 30));
+        fila.setMaximumSize(new Dimension(370, 30));
+        fila.setPreferredSize(new Dimension(340, 30));
+        fila.setMinimumSize(new Dimension(200, 30));
         fila.setAlignmentX(LEFT_ALIGNMENT);
         JButton boton = new JButton(nombre);
         boton.putClientProperty("JButton.buttonType", "borderless");

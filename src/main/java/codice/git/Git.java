@@ -410,13 +410,31 @@ public final class Git {
     }
 
     public Salida git(String... argumentos) {
+        return git(120, argumentos);
+    }
+
+    private Salida git(int segundos, String... argumentos) {
         if (git == null) {
             return new Salida(127, "No encuentro git. En Mac se instala con: xcode-select --install");
         }
         List<String> comando = new ArrayList<>();
         comando.add(git);
         comando.addAll(List.of(argumentos));
-        return correr(comando, 120);
+        return correr(comando, segundos);
+    }
+
+    /**
+     * Clona {@code url} (ya pasada por {@link Clonacion#normalizar}) en {@code destino}, que no debe existir.
+     * Los de GitHub van por gh, que trae la sesión para repos privados; el resto, por git.
+     */
+    public Salida clonar(String url, Path destino) {
+        if (Files.exists(destino)) {
+            return new Salida(1, "Ya existe una carpeta " + destino.getFileName() + " ahí. Elige otro lugar.");
+        }
+        if (gh != null && Clonacion.deGithub(url)) {
+            return gh(600, "repo", "clone", url, destino.toString());
+        }
+        return git(600, "clone", "--", url, destino.toString());
     }
 
     private Salida gh(int segundos, String... argumentos) {

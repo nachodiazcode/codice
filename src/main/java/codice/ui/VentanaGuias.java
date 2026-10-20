@@ -109,11 +109,24 @@ final class VentanaGuias {
     }
 
     static void mostrar(Frame padre, Anfitrion anfitrion, Avance avance) {
+        mostrar(padre, anfitrion, avance, null);
+    }
+
+    /** Abre las guías; con {@code guiaId} va directo a esa guía, en el paso donde se quedó. */
+    static void mostrar(Frame padre, Anfitrion anfitrion, Avance avance, String guiaId) {
         if (abierta == null || !abierta.frame.isDisplayable()) {
             abierta = new VentanaGuias(anfitrion, avance);
             abierta.frame.setLocationRelativeTo(padre);
-            if (!abierta.modeloGuias.isEmpty()) {
+            if (!abierta.modeloGuias.isEmpty() && guiaId == null) {
                 abierta.guias.setSelectedIndex(0);
+            }
+        }
+        if (guiaId != null) {
+            for (int i = 0; i < abierta.modeloGuias.size(); i++) {
+                if (abierta.modeloGuias.get(i).id().equals(guiaId)) {
+                    abierta.guias.setSelectedIndex(i);
+                    abierta.guias.ensureIndexIsVisible(i);
+                }
             }
         }
         abierta.frame.setVisible(true);

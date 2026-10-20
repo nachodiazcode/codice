@@ -193,6 +193,26 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
             public void sala() {
                 Sala.mostrar(frame);
             }
+
+            @Override
+            public void clonar() {
+                clonarProyecto();
+            }
+
+            @Override
+            public void docker() {
+                mostrarGuias("docker");
+            }
+
+            @Override
+            public void patrones() {
+                mostrarArquitectura();
+            }
+
+            @Override
+            public void guias() {
+                mostrarGuias(null);
+            }
         });
         pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
         pestanas.setBackground(TemaInterfaz.FONDO);
@@ -1170,6 +1190,10 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
     private codice.guias.Avance avanceGuias;
 
     private void mostrarGuias() {
+        mostrarGuias(null);
+    }
+
+    private void mostrarGuias(String guiaId) {
         if (avanceGuias == null) {
             avanceGuias = ajustes.suspendido() ? codice.guias.Avance.enMemoria() : codice.guias.Avance.deUsuario();
         }
@@ -1193,7 +1217,73 @@ public final class Ventana implements Documento.Oyente, BarraLateral.Apertura, P
                     barra.refrescar();
                 }
             }
-        }, avanceGuias);
+        }, avanceGuias, guiaId);
+    }
+
+    /** Pide la dirección del repositorio y dónde dejarlo; clona en segundo plano y abre la carpeta. */
+    private void clonarProyecto() {
+        Path[] padre = {NuevoProyecto.carpetaPorDefecto()};
+        JTextField direccion = new JTextField(32);
+        direccion.putClientProperty("JTextField.placeholderText", "usuario/repo o https://github.com/usuario/repo");
+        JLabel donde = new JLabel(padre[0].toString());
+        donde.setForeground(TemaInterfaz.TENUE);
+        JButton elegir = new JButton("Elegir…");
+        elegir.addActionListener(e -> {
+            Path p = Selectores.carpeta(frame, padre[0]);
+            if (p != null) {
+                padre[0] = p;
+                donde.setText(p.toString());
+            }
+        });
+        JPanel lugar = new JPanel(new BorderLayout(8, 0));
+        lugar.add(donde, BorderLayout.CENTER);
+        lugar.add(elegir, BorderLayout.EAST);
+        JLabel nota = new JLabel("<html><small>Sirve con GitHub, GitLab, Bitbucket o cualquier servidor git. "
+                + "Los repos privados de GitHub usan tu sesión de GitHub en Códice.</small></html>");
+        nota.setForeground(TemaInterfaz.TENUE);
+        JPanel panel = new JPanel(new java.awt.GridLayout(0, 1, 0, 6));
+        panel.add(new JLabel("Dirección del repositorio"));
+        panel.add(direccion);
+        panel.add(new JLabel("Se crea dentro de"));
+        panel.add(lugar);
+        panel.add(nota);
+        javax.swing.SwingUtilities.invokeLater(direccion::requestFocusInWindow);
+        if (JOptionPane.showConfirmDialog(frame, panel, "Clonar proyecto", JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        String url = codice.git.Clonacion.normalizar(direccion.getText());
+        if (url == null) {
+            JOptionPane.showMessageDialog(frame, "No reconozco esa dirección. Prueba con «usuario/repo» o con la URL "
+                    + "que da el botón «Code» de GitHub.", "Clonar proyecto", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Path destino = padre[0].resolve(codice.git.Clonacion.carpeta(url));
+        estado.aviso("Clonando " + url + "…", null);
+        new javax.swing.SwingWorker<codice.git.Git.Salida, Void>() {
+            @Override
+            protected codice.git.Git.Salida doInBackground() throws IOException {
+                Files.createDirectories(padre[0]);
+                return new codice.git.Git(padre[0]).clonar(url, destino);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    codice.git.Git.Salida s = get();
+                    if (s.ok() && Files.isDirectory(destino)) {
+                        avisar("Clonado en " + destino);
+                        abrirCarpeta(destino);
+                    } else {
+                        avisar("No se pudo clonar");
+                        JOptionPane.showMessageDialog(frame, PanelGit.traducir(s.motivo()), "Clonar proyecto",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                } catch (Exception e) {
+                    error("No se pudo clonar el proyecto.", e);
+                }
+            }
+        }.execute();
     }
 
     private void mostrarArquitectura() {
