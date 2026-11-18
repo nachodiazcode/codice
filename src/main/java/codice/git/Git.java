@@ -482,6 +482,8 @@ public final class Git {
         env.put("GIT_TERMINAL_PROMPT", "0");
         env.put("GH_PROMPT_DISABLED", "1");
         env.put("GH_NO_UPDATE_NOTIFIER", "1");
+        env.put("GIT_EDITOR", "true");
+        env.put("GIT_SEQUENCE_EDITOR", "true");
         env.put("LC_ALL", "C");
         env.put("LANG", "C");
         String path = env.getOrDefault("PATH", "");

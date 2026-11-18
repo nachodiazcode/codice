@@ -44,6 +44,9 @@ public final class Ejecutable {
         if (nombre.endsWith(".js") || nombre.endsWith(".mjs") || nombre.endsWith(".cjs")) {
             return "node " + citado;
         }
+        if (nombre.endsWith(".ts") || nombre.endsWith(".mts") || nombre.endsWith(".cts") || nombre.endsWith(".tsx")) {
+            return "npx tsx " + citado;
+        }
         if (nombre.endsWith(".php") || nombre.endsWith(".phtml")) {
             return "php " + citado;
         }

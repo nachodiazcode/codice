@@ -32,8 +32,7 @@ public class FondoDmg {
     static final int APPS_X = 490;
     static final int ICONOS_Y = 196;
 
-    static final Color CREMA = new Color(0xF6EEE3);
-    static final Color TENUE = new Color(0xA79CC0);
+    static final Color BLANCO = Color.WHITE;
     static final Color ROSA = new Color(0xFF7FB0);
     static final Color CORAL = new Color(0xFF8A6B);
 
@@ -88,14 +87,14 @@ public class FondoDmg {
         int x = (ANCHO - total) / 2;
         int y = 62;
         for (String p : partes) {
-            g.setColor(p.equals("ó") ? ROSA : CREMA);
+            g.setColor(p.equals("ó") ? ROSA : BLANCO);
             g.drawString(p, x, y);
             x += fm.stringWidth(p);
         }
         g.setColor(ROSA);
         g.fillRoundRect(x + 4, y - fm.getAscent() + 8, 9, fm.getAscent() - 6, 3, 3);
         g.setFont(script.deriveFont(13f));
-        centrado(g, "editor de código en español", 84, TENUE);
+        centrado(g, "editor de código en español", 84, BLANCO);
 
         // Flecha de puntitos, de la app a Aplicaciones, con un destello en lo alto.
         CubicCurve2D curva = new CubicCurve2D.Double(APP_X + 78, ICONOS_Y + 4, APP_X + 130, ICONOS_Y - 54,
@@ -126,9 +125,16 @@ public class FondoDmg {
 
         // Instrucciones.
         g.setFont(script.deriveFont(19f));
-        centrado(g, "Arrastra Códice a Aplicaciones", 334, CREMA);
+        centrado(g, "Arrastra Códice a Aplicaciones", 334, BLANCO);
         g.setFont(script.deriveFont(12f));
-        centrado(g, "La primera vez: clic derecho sobre Códice → Abrir", 362, TENUE);
+        centrado(g, "La primera vez: clic derecho sobre Códice → Abrir", 362, BLANCO);
+
+        // El nombre del acceso a Aplicaciones va pintado en blanco: el Finder dibuja los nombres en negro
+        // sobre fondos con imagen, así que en el disco ese acceso se llama « » y no muestra el suyo.
+        g.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        g.setColor(BLANCO);
+        String apps = "Aplicaciones";
+        g.drawString(apps, APPS_X - g.getFontMetrics().stringWidth(apps) / 2f, ICONOS_Y + 80);
         g.setComposite(AlphaComposite.SrcOver);
         g.dispose();
         return img;

@@ -37,7 +37,8 @@ tiffutil -cathidpicheck "$TRABAJO/fondo.png" "$TRABAJO/fondo@2x.png" -out "$TRAB
 
 echo "3/4  Preparando el disco…"
 ditto "$TRABAJO/$NOMBRE.app" "$TRABAJO/disco/$NOMBRE.app"
-ln -s /Applications "$TRABAJO/disco/Applications"
+# El acceso se llama « » para que el Finder no le dibuje un nombre negro: el fondo trae «Aplicaciones» en blanco.
+ln -s /Applications "$TRABAJO/disco/ "
 hdiutil detach "/Volumes/$NOMBRE" -quiet >/dev/null 2>&1 || true
 hdiutil create -quiet -srcfolder "$TRABAJO/disco" -volname "$NOMBRE" -fs HFS+ -format UDRW -ov "$TRABAJO/borrador.dmg"
 hdiutil attach -quiet -readwrite -noverify -noautoopen "$TRABAJO/borrador.dmg"
@@ -57,7 +58,7 @@ tell application "Finder"
     set text size of opciones to 13
     set background picture of opciones to file ".background:fondo.tiff"
     set position of item "$NOMBRE.app" of container window to {170, 196}
-    set position of item "Applications" of container window to {490, 196}
+    set position of item " " of container window to {490, 196}
     close
     open
     update without registering applications
